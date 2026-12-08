@@ -1,5 +1,5 @@
 import { STUDY_CATEGORIES } from '../../lib/study-categories.mjs';
-import { curriculumSummary } from '../../curriculum/lessons.mjs';
+import { curriculumSummary } from '../../curriculum/progress-index.mjs';
 import { summarizeIds } from '../../lib/curriculum-summary.mjs';
 import { studyHash, type ViewId } from '../../lib/route.mjs';
 import { toDateString } from '../../lib/srs.mjs';

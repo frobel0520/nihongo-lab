@@ -18,6 +18,7 @@ const { values } = parseArgs({
     samples: { type: 'string', default: '5' },
     'api-only': { type: 'boolean', default: false },
     'pages-only': { type: 'boolean', default: false },
+    'cross-sentence': { type: 'boolean', default: false },
     check: { type: 'boolean', default: false },
     details: { type: 'boolean', default: false },
   },
@@ -235,8 +236,10 @@ try {
   const routes = [
     { name: 'home', hash: '#/', selector: 'main [aria-label="今天的複習"]' },
     {
-      name: 'lesson',
-      hash: '#/lesson/general-listening-121',
+      name: values['cross-sentence'] ? 'cross-sentence-reschedule' : 'lesson',
+      hash: values['cross-sentence']
+        ? '#/lesson/cross-sentence-reschedule'
+        : '#/lesson/general-listening-121',
       selector: 'main [role="tablist"][aria-label="課程內容"]',
     },
   ];

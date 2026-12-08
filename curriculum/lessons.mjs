@@ -1196,6 +1196,11 @@ import { genshinActionCoverage as actionCoverage } from './genshin-action-covera
 import { genshinSupplement as supplements } from './genshin-supplement.mjs';
 import { allAudioPaths, lessonAudioPaths } from '../lib/offline.mjs';
 export const curriculumSummary = createCurriculumIndex(stages, games);
+export const curriculumRoutes = stages.map(({ id, title, lessons }) => ({
+  id,
+  title,
+  lessons: lessons.map(({ id, title }) => ({ id, title })),
+}));
 /** @param {string} id */
 export async function loadLesson(id) {
   return stages.flatMap((s) => s.lessons).find((l) => l.id === id);

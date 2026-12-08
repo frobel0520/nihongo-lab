@@ -5,7 +5,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { curriculumSummary } from '../curriculum/lessons.mjs';
+import { curriculumRoutes as stages } from '../curriculum/lessons.mjs';
 import { LoadBoundary } from './components/LoadBoundary';
 import { useRouteData } from './useRouteData';
 import type { DictationMode, Theme } from '../lib/prefs.mjs';
@@ -24,9 +24,7 @@ import { getStorage } from './lib/storage';
 import { useProgress } from './useProgress';
 import { useSwUpdate } from './useSwUpdate';
 import { useSync } from './useSync';
-import { LessonListView } from './views/LessonListView';
 import { STUDY_CATEGORIES } from '../lib/study-categories.mjs';
-import { StudyCategoryPicker } from './components/StudyCategoryPicker';
 import { ProgressSaveNotice } from './components/ProgressSaveNotice';
 import { ImageUpdateHint } from './components/ImageUpdateHint';
 import {
@@ -40,6 +38,14 @@ const DictationView = lazy(() =>
 );
 const loadLessonView = () =>
   import('./views/LessonView').then((m) => m.LessonView);
+const LessonListView = lazy(() =>
+  import('./views/LessonListView').then((m) => ({ default: m.LessonListView })),
+);
+const StudyCategoryPicker = lazy(() =>
+  import('./components/StudyCategoryPicker').then((m) => ({
+    default: m.StudyCategoryPicker,
+  })),
+);
 const SettingsView = lazy(() =>
   import('./views/SettingsView').then((m) => ({ default: m.SettingsView })),
 );
@@ -65,7 +71,6 @@ const TABS: { id: ViewId; label: string; icon: ReactNode }[] = [
   { id: 'settings', label: '設定', icon: <SlidersIcon /> },
 ];
 
-const stages = curriculumSummary.stages;
 const LESSONS = stages.flatMap((stage) => stage.lessons);
 
 export function App() {

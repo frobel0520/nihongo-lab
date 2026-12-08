@@ -1,11 +1,11 @@
 import { useRef } from 'react';
 import { usePageState } from '../lib/pageContext';
 import {
-  curriculumSummary,
   generalListeningRoadmap,
   generalListeningGroupTitle,
   GENERAL_LISTENING_GROUP_SIZE,
 } from '../../curriculum/lessons.mjs';
+import { curriculumSummary } from '../../curriculum/progress-index.mjs';
 import {
   indexedLessonProgress,
   hasLessonActivity,

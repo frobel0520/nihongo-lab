@@ -3,6 +3,7 @@ import { packCurriculumIndex } from '../lib/curriculum-pack.mjs';
 import { serializeCurriculumPayload } from './serialize-curriculum.mjs';
 import {
   stages,
+  curriculumRoutes,
   gameCharacterStudy as authoredGameCharacterStudy,
   genshinActionCoverage,
   genshinSupplement,
@@ -96,12 +97,10 @@ export function curriculumChunks() {
   const facade = `
 import {registerRubyNotes} from ${JSON.stringify(resolve(root, 'lib/ruby-note-store.mjs'))};
 import {createPayloadLoader} from ${JSON.stringify(resolve(root, 'lib/payload-loader.mjs'))};
-import {unpackCurriculumIndex} from ${JSON.stringify(resolve(root, 'lib/curriculum-pack.mjs'))};
-import packedIndex from ${JSON.stringify(PREFIX + 'packed-index')};
-export const curriculumSummary=unpackCurriculumIndex(packedIndex);
+export const curriculumRoutes=${JSON.stringify(curriculumRoutes)};
 export {generalListeningRoadmap,generalListeningGroupTitle,GENERAL_LISTENING_GROUP_SIZE} from ${JSON.stringify(resolve(root, 'curriculum/general-listening.mjs'))};
 export {gameMeaningDistractors} from ${JSON.stringify(PREFIX + 'game-distractors')};
-registerRubyNotes(${JSON.stringify(notesFor(curriculumSummary))});
+registerRubyNotes(${JSON.stringify(notesFor(curriculumRoutes))});
 const loaders={${loaders}};
 const load=createPayloadLoader(loaders,registerRubyNotes);
 export const loadLesson=id=>load('lesson/'+id);
@@ -111,11 +110,22 @@ export const loadStageAudioPaths=id=>load('stage-audio/'+id);
 export const loadAllAudioPaths=()=>load('all-audio');
 export async function loadLessonAudioPaths(id){const l=await loadLesson(id);if(!l)return [];return [...new Set([...l.vocab.map(v=>v.audio),...l.grammar.flatMap(g=>g.examples.map(e=>e.audio)),...l.grammar.flatMap(g=>(g.quoteExamples??[]).map(e=>e.quote.audio)),...l.dialogue.map(d=>d.audio),...(l.quotes??[]).map(q=>q.audio),...(l.training?[...l.training.clips,...l.training.review].map(c=>c.quote.audio):[])])];}
 `;
+  const progressFacade = `
+import {unpackCurriculumIndex} from ${JSON.stringify(resolve(root, 'lib/curriculum-pack.mjs'))};
+import packedIndex from ${JSON.stringify(PREFIX + 'packed-index')};
+export const curriculumSummary=unpackCurriculumIndex(packedIndex);
+`;
   return {
     name: 'nihongo-curriculum-chunks',
     enforce: 'pre',
     resolveId(id, importer) {
       if (id.startsWith(PREFIX)) return '\0' + id;
+      if (
+        importer &&
+        resolve(dirname(importer), id) ===
+          resolve(root, 'curriculum/progress-index.mjs')
+      )
+        return '\0' + PREFIX + 'progress-index';
       if (
         importer &&
         resolve(dirname(importer), id) ===
@@ -125,6 +135,7 @@ export async function loadLessonAudioPaths(id){const l=await loadLesson(id);if(!
     },
     load(id) {
       if (id === '\0' + PREFIX + 'entry') return facade;
+      if (id === '\0' + PREFIX + 'progress-index') return progressFacade;
       // A pure re-export lets the bundler keep game-only answers out of the
       // homepage's shared index, while preserving the public lesson API.
       if (id === '\0' + PREFIX + 'game-distractors')

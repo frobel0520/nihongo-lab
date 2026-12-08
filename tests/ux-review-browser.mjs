@@ -178,8 +178,10 @@ async function characterAudioPanel(p, name) {
   const panel = p
     .getByRole('heading', { name: '離線音檔', exact: true })
     .locator('..');
+  // Reopening a completed character may already show the cached state.
+  // Callers that start a download still assert the download button.
   await panel
-    .getByRole('button', { name: '下載此角色音檔', exact: true })
+    .getByRole('button', { name: '重新檢查下載狀態', exact: true })
     .waitFor();
   return panel;
 }
@@ -1202,6 +1204,9 @@ try {
       await character
         .locator('output')
         .filter({ hasText: '完成：新存 1 個，失敗 0 個' })
+        .waitFor();
+      await character
+        .getByRole('button', { name: '此角色音檔已全部存好', exact: true })
         .waitFor();
       await tab(p, '設定').click();
       await settingsAudioPanel(p);
