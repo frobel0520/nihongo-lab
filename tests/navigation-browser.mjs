@@ -1,7 +1,7 @@
 // Actual navigation entries and geometry, with isolated synthetic learning data.
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright-core';
@@ -442,6 +442,20 @@ try {
     // it is released. Disabling SW prevents precache from faking parallelism.
     result.parallelLessons = [];
     const n5 = await loadCategory('n5');
+    const assets = resolve(root, 'assets');
+    const scripts = (await readdir(assets)).filter((file) => file.endsWith('.js'));
+    const progressScripts = (
+      await Promise.all(
+        scripts.map(async (file) => {
+          const source = await readFile(resolve(assets, file), 'utf8');
+          return source.includes('stage0-day1:') && source.includes('vocabIds')
+            ? file
+            : null;
+        }),
+      )
+    ).filter(Boolean);
+    assert.equal(progressScripts.length, 1, 'locate the built progress index');
+    const [progressScript] = progressScripts;
     for (const fromHome of [false, true]) {
       const c = await browser.newContext({ serviceWorkers: 'block' });
       let releasePayload;
@@ -500,6 +514,13 @@ try {
         );
         releasePayload();
         await p.getByRole('tablist', { name: '課程內容' }).waitFor();
+        assert.equal(
+          requests.some((url) =>
+            new URL(url).pathname.endsWith('/' + progressScript),
+          ),
+          fromHome,
+          'only the course list should have requested the full progress index',
+        );
         assert.equal(
           await p.evaluate((key) => localStorage.getItem(key), key),
           initial,
